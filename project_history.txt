@@ -1,0 +1,49 @@
+    1  nmcli connection show
+    2  sudo nmcli connection modify "Wired connection 1" +ipv4.addresses 192.168.1.100/24
+    3  sudo nmcli connection modify "Wired connection 1" +ipv4.gateway 192.168.1.1
+    4  sudo nmcli connection modify "Wired connection 1" +ipv4.dns 8.8.8.8
+    6  sudo nmcli connection up "Wired connection 1"
+    7  sudo hostnamectl set-hostname mephi-2026.domain.local
+    8  ping -c 4 8.8.8.8 > /tmp/network_check.txt
+   10  ping -c 4 192.168.1.1 >> /tmp/network_check.txt
+   12  sudo nmcli connection modify "Wired connection 1" -ipv4.gateway 192.168.1.1
+   13  sudo nmcli connection up "Wired connection 1"
+   22  sudo dnf install nginx tcpdump libcap-ng-utils -y
+   25  sudo rpm -ivh tcpdump*.rpm
+   29  dnf download --destdir=/tmp tcpdump
+   31  sudo fdisk /dev/sdb
+   32  sudo mkfs.ext4 -L MEPHI_DATA /dev/sdb1
+   33  sudo mkdir -p /data/mephi-web
+   34  echo "LABEL=MEPHI_DATA /data/mephi-web ext4 defaults 0 2" | sudo tee -a /etc/fstab
+   35  sudo mount -a
+   36  sudo systemctl daemon-reload
+   37  sudo systemctl enable --now nginx
+   38  sudo journalctl -u nginx --since "5 minutes ago" > /tmp/nginx_recent_logs.txt
+   39  sudo useradd mephi-admin
+   40  sudo groupadd mephi-devs
+   41  sudo usermod -aG mephi-devs mephi-admin
+   42  echo "mephi-admin:P@ssw0rd2026" | sudo chpasswd
+   43  sudo chown -R mephi-admin:mephi-devs /data/mephi-web
+   44  sudo chmod 2775 /data/mephi-web
+   45  getenforce
+   46  sudo semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+   47  sudo restorecon -Rv /data/mephi-web
+   48  sudo chmod u-s /usr/sbin/tcpdump
+   49  sudo setcap cap_net_raw,cap_net_admin+ep /usr/sbin/tcpdump
+   50  sudo -u mephi-admin tcpdump --help
+   51  echo "root" | sudo tee /etc/ssh/denied_users
+   52  sudo sed -i '1 a auth required pam_listfile.so item=user sense=deny file=/etc/ssh/denied_users onerr=succeed' /etc/pam.d/sshd
+   53  sudo sed -i '1 a auth required pam_listfile.so item=user sense=deny file=/etc/ssh/denied_users onerr=succeed' /etc/pam.d/login
+   54  sudo -u mephi-admin bash -c 'echo "Hello from Student: M255601" > /data/mephi-web/index.html'
+   59  sudo sed -i 's|/usr/share/nginx/html|/data/mephi-web|g' /etc/nginx/nginx.conf
+   60  sudo systemctl restart nginx
+   61  curl http://192.168.1.100
+   62  curl http://localhost
+   64  cp /etc/fstab ~/fstab.txt
+   65  getenforce > ~/selinux_status.txt
+   66  ls -Zd /data/mephi-web > ~/file_contexts.txt
+   67  stat /data/mephi-web > ~/permissions.txt
+   68  id mephi-admin > ~/users_groups.txt
+   69  getent group mephi-devs >> ~/users_groups.txt
+   70  curl -s http://192.168.1.100 > ~/curl_output.txt
+   71  history > ~/project_history.txt
